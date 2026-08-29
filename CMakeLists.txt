@@ -10,8 +10,10 @@ pico_sdk_init()
 
 add_executable(farmtech src/farmtech.c)
 
-# Headers locais + PIO gerado (build/)
+# Headers locais + PIO gerado (build/). O root do projeto entra no include path
+# para o lwipopts.h (obrigatório pelo lwIP do Pico SDK) e demais headers de topo.
 target_include_directories(farmtech PRIVATE
+    ${CMAKE_CURRENT_LIST_DIR}
     ${CMAKE_CURRENT_LIST_DIR}/include
     ${CMAKE_CURRENT_BINARY_DIR}
 )

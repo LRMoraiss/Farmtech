@@ -89,17 +89,30 @@ cd FarmTech
 
 # 2. Configure as credenciais WiFi
 cp include/config.h.example include/config.h
-# Edite include/config.h com seu SSID e senha
+# Edite include/config.h com seu SSID e senha.
+# include/config.h está no .gitignore — nunca versionar credenciais.
 
-# 3. Compile (requer Pico SDK 2.x e arm-none-eabi-gcc)
-mkdir build && cd build
-cmake .. -DPICO_BOARD=pico_w
-make
+# 3. Configure as variáveis de ambiente do Pico SDK
+# Aponte para o seu SDK (ajuste o caminho se instalou em outro lugar).
+export PICO_SDK_PATH="/caminho/para/pico-sdk"
+export PICO_TOOLCHAIN_PATH="/caminho/para/gcc-arm-none-eabi"   # (opcional, se o gcc não estiver no PATH)
 
-# 4. Grave na placa
+# 4. Configure e compile (CMake + Ninja). O toolchain file é OBRIGATÓRIO:
+#    sem ele o cmake 4.x não reconhece o alvo (erro "System is unknown to cmake").
+cmake -S . -B build -G Ninja \
+  -DCMAKE_MAKE_PROGRAM="$PICO_SDK_PATH/ninja/ninja.exe" \
+  -DCMAKE_TOOLCHAIN_FILE="$PICO_SDK_PATH/cmake/preload/toolchains/pico_arm_gcc.cmake" \
+  -DPICO_BOARD=pico_w
+cmake --build build
+
+# 5. Grave na placa
 # Segure BOOTSEL, conecte USB, solte BOOTSEL
 # Arraste build/farmtech.uf2 para a unidade RPI-RP2
 ```
+
+> **Pico SDK 1.5.x + CMake 4.x:** use o `ninja` que acompanha o SDK e passe o
+> `CMAKE_TOOLCHAIN_FILE` como acima. O repositório é BUILD-ÁVEL e REBUILD-ÁVEL
+> com estes passos (validado na correção de 2026-08-29).
 
 ### Dependências
 
